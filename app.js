@@ -7,9 +7,11 @@ const downloadButton = document.querySelector("#download");
 const statusMessage = document.querySelector("#status");
 const canvas = document.querySelector("#poster");
 const context = canvas.getContext("2d");
+const templateImage = new Image();
 
 let uploadedImage = null;
 let imageUrl = null;
+let templateLoaded = false;
 
 function makeTeamName(brief) {
   const cleaned = brief.trim().replace(/[.!?。！？,，]+$/u, "");
@@ -97,50 +99,46 @@ function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
 function drawPoster() {
   const width = canvas.width;
   const height = canvas.height;
-  const imageHeight = 900;
 
   context.clearRect(0, 0, width, height);
-  if (uploadedImage) {
-    drawCoverImage(uploadedImage, 0, 0, width, imageHeight);
-  } else {
-    const background = context.createLinearGradient(0, 0, width, imageHeight);
-    background.addColorStop(0, "#aab69b");
-    background.addColorStop(1, "#58644b");
-    context.fillStyle = background;
-    context.fillRect(0, 0, width, imageHeight);
-    context.fillStyle = "rgb(255 255 255 / 12%)";
-    context.beginPath();
-    context.arc(810, 240, 205, 0, Math.PI * 2);
-    context.fill();
-    context.beginPath();
-    context.arc(200, 720, 280, 0, Math.PI * 2);
-    context.fill();
+  if (!templateLoaded) {
+    return;
   }
 
-  const fade = context.createLinearGradient(0, 520, 0, height);
-  fade.addColorStop(0, "rgb(20 27 17 / 0%)");
-  fade.addColorStop(0.42, "rgb(20 27 17 / 55%)");
-  fade.addColorStop(1, "rgb(20 27 17 / 94%)");
-  context.fillStyle = fade;
-  context.fillRect(0, 400, width, height - 400);
+  context.drawImage(templateImage, 0, 0, width, height);
 
-  context.fillStyle = "#dce4ce";
-  context.font = "700 24px 'DM Sans', 'Noto Sans KR', sans-serif";
-  context.letterSpacing = "5px";
-  context.fillText("OUR STORY", 76, 1000);
-  context.letterSpacing = "0px";
+  const photoBox = {
+    x: width * 0.2,
+    y: height * 0.036,
+    width: width * 0.6,
+    height: height * 0.6,
+  };
+  if (uploadedImage) {
+    drawCoverImage(
+      uploadedImage,
+      photoBox.x,
+      photoBox.y,
+      photoBox.width,
+      photoBox.height,
+    );
+  } else {
+    context.fillStyle = "#000000";
+    context.fillRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height);
+    context.fillStyle = "#ffffff";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = "700 92px 'DM Sans', 'Noto Sans KR', sans-serif";
+    context.fillText("사진 입력", width / 2, photoBox.y + photoBox.height / 2);
+  }
 
-  context.fillStyle = "#ffffff";
-  context.font = "800 68px 'DM Sans', 'Noto Sans KR', sans-serif";
-  wrapText(nameInput.value.trim() || "우리들의 모임", 76, 1095, 930, 82, 2);
+  context.fillStyle = "#000000";
+  context.textAlign = "center";
+  context.textBaseline = "alphabetic";
+  context.font = "800 112px 'DM Sans', 'Noto Sans KR', sans-serif";
+  wrapText(`/ ${nameInput.value.trim() || "팀명"}`, width / 2, height * 0.755, width * 0.82, 124, 2);
 
-  context.fillStyle = "rgb(255 255 255 / 88%)";
-  context.font = "400 32px 'DM Sans', 'Noto Sans KR', sans-serif";
-  wrapText(introInput.value.trim() || "우리 팀의 이야기를 입력해보세요.", 76, 1205, 920, 48, 3);
-
-  context.fillStyle = "#dce4ce";
-  context.font = "600 20px 'DM Sans', 'Noto Sans KR', sans-serif";
-  context.fillText("TOGETHER, WE MAKE IT HAPPEN", 76, 1330);
+  context.font = "800 66px 'DM Sans', 'Noto Sans KR', sans-serif";
+  wrapText(`/ ${introInput.value.trim() || "팀소개"}`, width / 2, height * 0.86, width * 0.82, 78, 2);
 }
 
 function updateGeneratedCopy() {
@@ -191,6 +189,10 @@ photoInput.addEventListener("change", () => {
 });
 
 downloadButton.addEventListener("click", () => {
+  if (!templateLoaded) {
+    statusMessage.textContent = "템플릿을 불러오지 못해 이미지를 만들 수 없어요.";
+    return;
+  }
   canvas.toBlob((blob) => {
     if (!blob) {
       statusMessage.textContent = "이미지를 만들지 못했어요. 다시 시도해주세요.";
@@ -206,4 +208,16 @@ downloadButton.addEventListener("click", () => {
   }, "image/png");
 });
 
+templateImage.onload = () => {
+  templateLoaded = true;
+  downloadButton.disabled = false;
+  statusMessage.textContent = "사진을 추가하고 팀 소개 문구를 확인해보세요.";
+  drawPoster();
+};
+
+templateImage.onerror = () => {
+  statusMessage.textContent = "team_introduce.png 템플릿을 불러오지 못했어요.";
+};
+
+templateImage.src = new URL("team_introduce.png", document.baseURI).href;
 drawPoster();

@@ -48,7 +48,7 @@
           <input id="photo" class="file-input" type="file" accept="image/*">
           <p id="file-name" class="hint" aria-live="polite">JPG 또는 PNG 이미지를 선택해주세요.</p>
 
-          <button id="download" class="download-button" type="button">소개 이미지 다운로드</button>
+          <button id="download" class="download-button" type="button" disabled>소개 이미지 다운로드</button>
           <p class="privacy-note">선택한 사진은 이 브라우저 안에서만 처리돼요.</p>
         </section>
 
@@ -58,12 +58,12 @@
               <p class="eyebrow">LIVE PREVIEW</p>
               <h2 id="preview-title">완성 이미지 미리보기</h2>
             </div>
-            <span class="size-label">세로형 · 1080 × 1350</span>
+            <span class="size-label">정사각형 · 2000 × 2000</span>
           </div>
           <div class="canvas-frame">
-            <canvas id="poster" width="1080" height="1350" role="img" aria-label="팀 소개 이미지 미리보기"></canvas>
+            <canvas id="poster" width="2000" height="2000" role="img" aria-label="팀 소개 이미지 미리보기"></canvas>
           </div>
-          <p id="status" class="status" aria-live="polite">내용을 입력하고 사진을 추가해보세요.</p>
+          <p id="status" class="status" aria-live="polite">템플릿을 불러오는 중...</p>
         </section>
       </div>
       <footer>브라우저에서 바로 만들고 저장할 수 있어요.</footer>
