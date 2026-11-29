@@ -58,31 +58,6 @@
             <input id="photo-scale" type="range" min="25" max="200" step="5" value="100" disabled>
             <p class="hint">사진을 선택한 영역 안에서 확대하거나 축소해요.</p>
           </div>
-
-          <div class="position-controls">
-            <h2>위치 조절</h2>
-            <p class="hint">이동할 항목을 고른 뒤 가로·세로 슬라이더를 움직이세요.</p>
-            <label for="position-target">이동할 항목</label>
-            <select id="position-target">
-              <option value="photo">소개 사진</option>
-              <option value="name">팀명</option>
-              <option value="intro">팀소개</option>
-            </select>
-
-            <div class="position-axis">
-              <label for="position-x">가로 위치 <span>왼쪽 ← · 오른쪽 →</span></label>
-              <output id="position-x-value" for="position-x">0px</output>
-              <input id="position-x" type="range" min="-800" max="800" step="10" value="0">
-            </div>
-            <div class="position-axis">
-              <label for="position-y">세로 위치 <span>위쪽 ↑ · 아래쪽 ↓</span></label>
-              <output id="position-y-value" for="position-y">0px</output>
-              <input id="position-y" type="range" min="-800" max="800" step="10" value="0">
-            </div>
-          </div>
-
-          <button id="download" class="download-button" type="button" disabled>소개 이미지 다운로드</button>
-          <p class="privacy-note">선택한 사진은 이 브라우저 안에서만 처리돼요.</p>
         </section>
 
         <section class="preview-section" aria-labelledby="preview-title">
@@ -93,10 +68,39 @@
             </div>
             <span class="size-label">정사각형 · 2000 × 2000</span>
           </div>
-          <div class="canvas-frame">
-            <canvas id="poster" width="2000" height="2000" role="img" aria-label="팀 소개 이미지 미리보기"></canvas>
+          <div class="preview-layout">
+            <div class="preview-stage">
+              <div class="canvas-frame">
+                <canvas id="poster" width="2000" height="2000" role="img" aria-label="팀 소개 이미지 미리보기"></canvas>
+              </div>
+              <div class="preview-actions">
+                <button id="download" class="download-button" type="button" disabled>소개 이미지 다운로드</button>
+                <p class="privacy-note">선택한 사진은 이 브라우저 안에서만 처리돼요.</p>
+              </div>
+              <p id="status" class="status" aria-live="polite">템플릿과 폰트를 불러오는 중...</p>
+            </div>
+            <div class="position-controls">
+              <h2>위치 조절</h2>
+              <p class="hint">항목을 선택하고 가로·세로로 이동하세요.</p>
+              <label for="position-target">이동할 항목</label>
+              <select id="position-target">
+                <option value="photo">소개 사진</option>
+                <option value="name">팀명</option>
+                <option value="intro">팀소개</option>
+              </select>
+
+              <div class="position-axis">
+                <label for="position-x">가로 위치 <span>왼쪽 ← · 오른쪽 →</span></label>
+                <output id="position-x-value" for="position-x">0px</output>
+                <input id="position-x" type="range" min="-800" max="800" step="10" value="0">
+              </div>
+              <div class="position-axis">
+                <label for="position-y">세로 위치 <span>위쪽 ↑ · 아래쪽 ↓</span></label>
+                <output id="position-y-value" for="position-y">0px</output>
+                <input id="position-y" type="range" min="-800" max="800" step="10" value="0">
+              </div>
+            </div>
           </div>
-          <p id="status" class="status" aria-live="polite">템플릿과 폰트를 불러오는 중...</p>
         </section>
       </div>
       <footer>브라우저에서 바로 만들고 저장할 수 있어요.</footer>
