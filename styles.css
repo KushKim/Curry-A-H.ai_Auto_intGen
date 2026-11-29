@@ -26,7 +26,8 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -123,7 +124,8 @@ label:not(.upload-button) {
 }
 
 textarea,
-input[type="text"] {
+input[type="text"],
+select {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid #e2e3dc;
@@ -141,7 +143,8 @@ textarea {
 }
 
 textarea:focus,
-input[type="text"]:focus {
+input[type="text"]:focus,
+select:focus {
   border-color: #899477;
   box-shadow: 0 0 0 3px rgb(137 148 119 / 14%);
 }
@@ -228,6 +231,52 @@ input[type="range"] {
 input[type="range"]:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+.position-controls {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #edede7;
+}
+
+.position-controls h2 {
+  margin-bottom: 5px;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+}
+
+.position-controls > .hint {
+  margin-top: 0;
+}
+
+.position-axis {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px 12px;
+  margin-top: 16px;
+}
+
+.position-axis label {
+  margin: 0 !important;
+}
+
+.position-axis label span {
+  display: block;
+  margin-top: 3px;
+  color: #92948c;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.position-axis output {
+  color: #596347;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.position-axis input {
+  grid-column: 1 / -1;
 }
 
 .download-button {

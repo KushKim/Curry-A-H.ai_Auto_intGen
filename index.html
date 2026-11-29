@@ -41,12 +41,18 @@
             <span class="step">02</span>
             <div>
               <h2>소개 사진 넣기</h2>
-              <p>사진은 이미지에 맞춰 자동으로 잘려 배치돼요.</p>
+              <p>정사각형 자르기와 원본 비율 유지를 선택할 수 있어요.</p>
             </div>
           </div>
           <label class="upload-button" for="photo">사진 선택</label>
           <input id="photo" class="file-input" type="file" accept="image/*">
           <p id="file-name" class="hint" aria-live="polite">JPG 또는 PNG 이미지를 선택해주세요.</p>
+
+          <label for="photo-fit">사진 표시 방식</label>
+          <select id="photo-fit">
+            <option value="cover">정사각형으로 자르기</option>
+            <option value="contain">원본 비율 유지</option>
+          </select>
 
           <div class="photo-scale">
             <div class="photo-scale-heading">
@@ -54,7 +60,29 @@
               <output id="photo-scale-value" for="photo-scale">100%</output>
             </div>
             <input id="photo-scale" type="range" min="25" max="200" step="5" value="100" disabled>
-            <p class="hint">슬라이더를 움직여 사진을 축소하거나 확대하세요.</p>
+            <p class="hint">사진을 선택한 영역 안에서 확대하거나 축소해요.</p>
+          </div>
+
+          <div class="position-controls">
+            <h2>위치 조절</h2>
+            <p class="hint">이동할 항목을 고른 뒤 가로·세로 슬라이더를 움직이세요.</p>
+            <label for="position-target">이동할 항목</label>
+            <select id="position-target">
+              <option value="photo">소개 사진</option>
+              <option value="name">팀명</option>
+              <option value="intro">팀소개</option>
+            </select>
+
+            <div class="position-axis">
+              <label for="position-x">가로 위치 <span>왼쪽 ← · 오른쪽 →</span></label>
+              <output id="position-x-value" for="position-x">0px</output>
+              <input id="position-x" type="range" min="-800" max="800" step="10" value="0">
+            </div>
+            <div class="position-axis">
+              <label for="position-y">세로 위치 <span>위쪽 ↑ · 아래쪽 ↓</span></label>
+              <output id="position-y-value" for="position-y">0px</output>
+              <input id="position-y" type="range" min="-800" max="800" step="10" value="0">
+            </div>
           </div>
 
           <button id="download" class="download-button" type="button" disabled>소개 이미지 다운로드</button>

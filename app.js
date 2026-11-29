@@ -3,8 +3,14 @@ const nameInput = document.querySelector("#team-name");
 const introInput = document.querySelector("#team-intro");
 const photoInput = document.querySelector("#photo");
 const fileName = document.querySelector("#file-name");
+const photoFitInput = document.querySelector("#photo-fit");
 const photoScaleInput = document.querySelector("#photo-scale");
 const photoScaleValue = document.querySelector("#photo-scale-value");
+const positionTargetInput = document.querySelector("#position-target");
+const positionXInput = document.querySelector("#position-x");
+const positionXValue = document.querySelector("#position-x-value");
+const positionYInput = document.querySelector("#position-y");
+const positionYValue = document.querySelector("#position-y-value");
 const downloadButton = document.querySelector("#download");
 const statusMessage = document.querySelector("#status");
 const canvas = document.querySelector("#poster");
@@ -14,6 +20,11 @@ const templateImage = new Image();
 let uploadedImage = null;
 let imageUrl = null;
 let templateLoaded = false;
+const positions = {
+  photo: { x: 0, y: 0 },
+  name: { x: 0, y: 0 },
+  intro: { x: 0, y: 0 },
+};
 
 function makeTeamName(brief) {
   const cleaned = brief.trim().replace(/[.!?。！？,，]+$/u, "");
@@ -30,8 +41,11 @@ function makeIntroduction(brief) {
   return `우리는 ${description}을 위해 모인 팀입니다. 서로의 아이디어를 나누고, 작은 실천을 모아 함께 변화를 만들어가요.`;
 }
 
-function drawImageInFrame(image, x, y, width, height, zoom) {
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+function drawImageInFrame(image, x, y, width, height, zoom, fit) {
+  const fitScale = fit === "contain"
+    ? Math.min(width / image.naturalWidth, height / image.naturalHeight)
+    : Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const scale = fitScale * zoom;
   const drawWidth = image.naturalWidth * scale;
   const drawHeight = image.naturalHeight * scale;
 
@@ -110,8 +124,8 @@ function drawPoster() {
   context.drawImage(templateImage, 0, 0, width, height);
 
   const photoBox = {
-    x: width * 0.2,
-    y: height * 0.036,
+    x: width * 0.2 + positions.photo.x,
+    y: height * 0.036 + positions.photo.y,
     width: width * 0.6,
     height: height * 0.6,
   };
@@ -125,6 +139,7 @@ function drawPoster() {
       photoBox.width,
       photoBox.height,
       Number(photoScaleInput.value) / 100,
+      photoFitInput.value,
     );
   } else {
     context.fillStyle = "#000000";
@@ -140,10 +155,32 @@ function drawPoster() {
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
   context.font = "700 112px 'Noto Sans KR', sans-serif";
-  wrapText(nameInput.value.trim() || "팀명", width / 2, height * 0.755, width * 0.82, 124, 2);
+  wrapText(
+    nameInput.value.trim() || "팀명",
+    width / 2 + positions.name.x,
+    height * 0.755 + positions.name.y,
+    width * 0.82,
+    124,
+    2,
+  );
 
   context.font = "400 66px 'Noto Sans KR', sans-serif";
-  wrapText(introInput.value.trim() || "팀소개", width / 2, height * 0.86, width * 0.82, 78, 2);
+  wrapText(
+    introInput.value.trim() || "팀소개",
+    width / 2 + positions.intro.x,
+    height * 0.86 + positions.intro.y,
+    width * 0.82,
+    78,
+    2,
+  );
+}
+
+function updatePositionControls() {
+  const position = positions[positionTargetInput.value];
+  positionXInput.value = String(position.x);
+  positionYInput.value = String(position.y);
+  positionXValue.textContent = `${position.x}px`;
+  positionYValue.textContent = `${position.y}px`;
 }
 
 function updateGeneratedCopy() {
@@ -159,9 +196,21 @@ function updateGeneratedCopy() {
 briefInput.addEventListener("input", updateGeneratedCopy);
 nameInput.addEventListener("input", drawPoster);
 introInput.addEventListener("input", drawPoster);
+photoFitInput.addEventListener("change", drawPoster);
 photoScaleInput.addEventListener("input", () => {
   photoScaleValue.value = `${photoScaleInput.value}%`;
   photoScaleValue.textContent = `${photoScaleInput.value}%`;
+  drawPoster();
+});
+positionTargetInput.addEventListener("change", updatePositionControls);
+positionXInput.addEventListener("input", () => {
+  positions[positionTargetInput.value].x = Number(positionXInput.value);
+  positionXValue.textContent = `${positionXInput.value}px`;
+  drawPoster();
+});
+positionYInput.addEventListener("input", () => {
+  positions[positionTargetInput.value].y = Number(positionYInput.value);
+  positionYValue.textContent = `${positionYInput.value}px`;
   drawPoster();
 });
 
