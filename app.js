@@ -1,4 +1,3 @@
-const briefInput = document.querySelector("#brief");
 const nameInput = document.querySelector("#team-name");
 const introInput = document.querySelector("#team-intro");
 const photoInput = document.querySelector("#photo");
@@ -26,21 +25,6 @@ const positions = {
   intro: { x: 0, y: 0 },
 };
 
-function makeTeamName(brief) {
-  const cleaned = brief.trim().replace(/[.!?。！？,，]+$/u, "");
-  const phrase = cleaned.split(/[은는이가을를와과에서로의]\s*/u)[0].trim();
-  const base = (phrase || cleaned).slice(0, 12);
-  return base ? `${base} 크루` : "우리들의 모임";
-}
-
-function makeIntroduction(brief) {
-  const description = brief.trim().replace(/[.!?。！？]+$/u, "");
-  if (!description) {
-    return "";
-  }
-  return `우리는 ${description}을 위해 모인 팀입니다. 서로의 아이디어를 나누고, 작은 실천을 모아 함께 변화를 만들어가요.`;
-}
-
 function drawImageInFrame(image, x, y, width, height, zoom, fit) {
   const fitScale = fit === "contain"
     ? Math.min(width / image.naturalWidth, height / image.naturalHeight)
@@ -49,10 +33,12 @@ function drawImageInFrame(image, x, y, width, height, zoom, fit) {
   const drawWidth = image.naturalWidth * scale;
   const drawHeight = image.naturalHeight * scale;
 
-  context.save();
-  context.beginPath();
-  context.rect(x, y, width, height);
-  context.clip();
+  if (fit === "cover") {
+    context.save();
+    context.beginPath();
+    context.rect(x, y, width, height);
+    context.clip();
+  }
   context.drawImage(
     image,
     x + (width - drawWidth) / 2,
@@ -60,7 +46,9 @@ function drawImageInFrame(image, x, y, width, height, zoom, fit) {
     drawWidth,
     drawHeight,
   );
-  context.restore();
+  if (fit === "cover") {
+    context.restore();
+  }
 }
 
 function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
@@ -130,8 +118,6 @@ function drawPoster() {
     height: height * 0.6,
   };
   if (uploadedImage) {
-    context.fillStyle = "#000000";
-    context.fillRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height);
     drawImageInFrame(
       uploadedImage,
       photoBox.x,
@@ -142,13 +128,15 @@ function drawPoster() {
       photoFitInput.value,
     );
   } else {
-    context.fillStyle = "#000000";
-    context.fillRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height);
-    context.fillStyle = "#ffffff";
+    context.fillStyle = "#20231f";
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.font = "700 92px 'Noto Sans KR', sans-serif";
-    context.fillText("사진 입력", width / 2, photoBox.y + photoBox.height / 2);
+    context.fillText(
+      "사진 입력",
+      photoBox.x + photoBox.width / 2,
+      photoBox.y + photoBox.height / 2,
+    );
   }
 
   context.fillStyle = "#000000";
@@ -183,17 +171,6 @@ function updatePositionControls() {
   positionYValue.textContent = `${position.y}px`;
 }
 
-function updateGeneratedCopy() {
-  const brief = briefInput.value.trim();
-  nameInput.value = makeTeamName(brief);
-  introInput.value = makeIntroduction(brief);
-  drawPoster();
-  statusMessage.textContent = brief
-    ? "팀 소개 이미지가 업데이트됐어요."
-    : "내용을 입력하고 사진을 추가해보세요.";
-}
-
-briefInput.addEventListener("input", updateGeneratedCopy);
 nameInput.addEventListener("input", drawPoster);
 introInput.addEventListener("input", drawPoster);
 photoFitInput.addEventListener("change", drawPoster);
