@@ -3,6 +3,8 @@ const nameInput = document.querySelector("#team-name");
 const introInput = document.querySelector("#team-intro");
 const photoInput = document.querySelector("#photo");
 const fileName = document.querySelector("#file-name");
+const photoScaleInput = document.querySelector("#photo-scale");
+const photoScaleValue = document.querySelector("#photo-scale-value");
 const downloadButton = document.querySelector("#download");
 const statusMessage = document.querySelector("#status");
 const canvas = document.querySelector("#poster");
@@ -28,23 +30,23 @@ function makeIntroduction(brief) {
   return `우리는 ${description}을 위해 모인 팀입니다. 서로의 아이디어를 나누고, 작은 실천을 모아 함께 변화를 만들어가요.`;
 }
 
-function drawCoverImage(image, x, y, width, height) {
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-  const sourceWidth = width / scale;
-  const sourceHeight = height / scale;
-  const sourceX = (image.naturalWidth - sourceWidth) / 2;
-  const sourceY = (image.naturalHeight - sourceHeight) / 2;
+function drawImageInFrame(image, x, y, width, height, zoom) {
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+
+  context.save();
+  context.beginPath();
+  context.rect(x, y, width, height);
+  context.clip();
   context.drawImage(
     image,
-    sourceX,
-    sourceY,
-    sourceWidth,
-    sourceHeight,
-    x,
-    y,
-    width,
-    height,
+    x + (width - drawWidth) / 2,
+    y + (height - drawHeight) / 2,
+    drawWidth,
+    drawHeight,
   );
+  context.restore();
 }
 
 function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
@@ -114,12 +116,15 @@ function drawPoster() {
     height: height * 0.6,
   };
   if (uploadedImage) {
-    drawCoverImage(
+    context.fillStyle = "#000000";
+    context.fillRect(photoBox.x, photoBox.y, photoBox.width, photoBox.height);
+    drawImageInFrame(
       uploadedImage,
       photoBox.x,
       photoBox.y,
       photoBox.width,
       photoBox.height,
+      Number(photoScaleInput.value) / 100,
     );
   } else {
     context.fillStyle = "#000000";
@@ -127,18 +132,18 @@ function drawPoster() {
     context.fillStyle = "#ffffff";
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.font = "700 92px 'DM Sans', 'Noto Sans KR', sans-serif";
+    context.font = "700 92px 'Noto Sans KR', sans-serif";
     context.fillText("사진 입력", width / 2, photoBox.y + photoBox.height / 2);
   }
 
   context.fillStyle = "#000000";
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
-  context.font = "800 112px 'DM Sans', 'Noto Sans KR', sans-serif";
-  wrapText(`/ ${nameInput.value.trim() || "팀명"}`, width / 2, height * 0.755, width * 0.82, 124, 2);
+  context.font = "700 112px 'Noto Sans KR', sans-serif";
+  wrapText(nameInput.value.trim() || "팀명", width / 2, height * 0.755, width * 0.82, 124, 2);
 
-  context.font = "800 66px 'DM Sans', 'Noto Sans KR', sans-serif";
-  wrapText(`/ ${introInput.value.trim() || "팀소개"}`, width / 2, height * 0.86, width * 0.82, 78, 2);
+  context.font = "400 66px 'Noto Sans KR', sans-serif";
+  wrapText(introInput.value.trim() || "팀소개", width / 2, height * 0.86, width * 0.82, 78, 2);
 }
 
 function updateGeneratedCopy() {
@@ -154,6 +159,11 @@ function updateGeneratedCopy() {
 briefInput.addEventListener("input", updateGeneratedCopy);
 nameInput.addEventListener("input", drawPoster);
 introInput.addEventListener("input", drawPoster);
+photoScaleInput.addEventListener("input", () => {
+  photoScaleValue.value = `${photoScaleInput.value}%`;
+  photoScaleValue.textContent = `${photoScaleInput.value}%`;
+  drawPoster();
+});
 
 photoInput.addEventListener("change", () => {
   const [file] = photoInput.files;
@@ -173,6 +183,10 @@ photoInput.addEventListener("change", () => {
   const image = new Image();
   image.onload = () => {
     uploadedImage = image;
+    photoScaleInput.value = "100";
+    photoScaleInput.disabled = false;
+    photoScaleValue.value = "100%";
+    photoScaleValue.textContent = "100%";
     fileName.textContent = file.name;
     statusMessage.textContent = "사진을 배치했어요. 문구와 위치를 확인해보세요.";
     drawPoster();
@@ -209,10 +223,23 @@ downloadButton.addEventListener("click", () => {
 });
 
 templateImage.onload = () => {
-  templateLoaded = true;
-  downloadButton.disabled = false;
-  statusMessage.textContent = "사진을 추가하고 팀 소개 문구를 확인해보세요.";
-  drawPoster();
+  Promise.all([
+    document.fonts.load("700 112px 'Noto Sans KR'"),
+    document.fonts.load("400 66px 'Noto Sans KR'"),
+  ]).then(([boldFont, regularFont]) => {
+    if (!boldFont.length || !regularFont.length) {
+      console.error("Noto Sans KR font faces did not load.");
+      statusMessage.textContent = "NotoSansKR-VF.ttf 폰트를 불러오지 못했어요.";
+      return;
+    }
+    templateLoaded = true;
+    downloadButton.disabled = false;
+    statusMessage.textContent = "사진을 추가하고 팀 소개 문구를 확인해보세요.";
+    drawPoster();
+  }, (error) => {
+    console.error("Failed to load NotoSansKR-VF.ttf.", error);
+    statusMessage.textContent = "NotoSansKR-VF.ttf 폰트를 불러오지 못했어요.";
+  });
 };
 
 templateImage.onerror = () => {
