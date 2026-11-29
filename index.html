@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <meta name="description" content="팀 소개 문구를 만들고 사진을 배치해 소개 이미지를 다운로드하세요.">
+    <title>팀 소개 이미지 만들기</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <p class="eyebrow">TEAM INTRO MAKER</p>
+        <h1>우리 팀을 한 장으로 소개해요</h1>
+        <p class="lead">모임을 설명하고 사진을 고르면 팀 소개 이미지가 완성돼요.</p>
+      </header>
+
+      <div class="workspace">
+        <section class="editor panel" aria-labelledby="editor-title">
+          <div class="section-heading">
+            <span class="step">01</span>
+            <div>
+              <h2 id="editor-title">팀 소개 입력하기</h2>
+              <p>내용을 입력하면 팀명과 소개 문구를 채워드려요.</p>
+            </div>
+          </div>
+
+          <label for="brief">우리 모임은 어떤 팀인가요?</label>
+          <textarea id="brief" rows="4" maxlength="180" placeholder="예: 동네의 작은 문제를 함께 해결하는 디자인 모임"></textarea>
+          <p class="hint">팀의 목표나 함께하는 활동을 한 문장으로 적어주세요.</p>
+
+          <label for="team-name">팀명</label>
+          <input id="team-name" type="text" maxlength="40" value="우리들의 모임">
+
+          <label for="team-intro">팀 소개</label>
+          <textarea id="team-intro" rows="5" maxlength="240" placeholder="팀 소개가 여기에 표시됩니다."></textarea>
+
+          <div class="section-heading photo-heading">
+            <span class="step">02</span>
+            <div>
+              <h2>소개 사진 넣기</h2>
+              <p>사진은 이미지에 맞춰 자동으로 잘려 배치돼요.</p>
+            </div>
+          </div>
+          <label class="upload-button" for="photo">사진 선택</label>
+          <input id="photo" class="file-input" type="file" accept="image/*">
+          <p id="file-name" class="hint" aria-live="polite">JPG 또는 PNG 이미지를 선택해주세요.</p>
+
+          <button id="download" class="download-button" type="button">소개 이미지 다운로드</button>
+          <p class="privacy-note">선택한 사진은 이 브라우저 안에서만 처리돼요.</p>
+        </section>
+
+        <section class="preview-section" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <div>
+              <p class="eyebrow">LIVE PREVIEW</p>
+              <h2 id="preview-title">완성 이미지 미리보기</h2>
+            </div>
+            <span class="size-label">세로형 · 1080 × 1350</span>
+          </div>
+          <div class="canvas-frame">
+            <canvas id="poster" width="1080" height="1350" role="img" aria-label="팀 소개 이미지 미리보기"></canvas>
+          </div>
+          <p id="status" class="status" aria-live="polite">내용을 입력하고 사진을 추가해보세요.</p>
+        </section>
+      </div>
+      <footer>브라우저에서 바로 만들고 저장할 수 있어요.</footer>
+    </main>
+  </body>
+</html>
