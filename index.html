@@ -33,6 +33,24 @@
           <label for="team-intro">팀 소개</label>
           <textarea id="team-intro" rows="5" maxlength="240" placeholder="여기에 팀 소개 입력"></textarea>
 
+          <div class="intro-font-control">
+            <label for="intro-font-size">팀소개 글자 크기</label>
+            <select id="intro-font-size">
+              <option value="auto">자동 맞춤</option>
+              <option value="66">66px</option>
+              <option value="60">60px</option>
+              <option value="54">54px</option>
+              <option value="48">48px</option>
+              <option value="42">42px</option>
+              <option value="36">36px</option>
+              <option value="30">30px</option>
+              <option value="24">24px</option>
+              <option value="18">18px</option>
+            </select>
+            <p class="hint">선택한 크기를 기준으로, 글이 길면 잘리지 않도록 더 줄여요.</p>
+            <output id="intro-font-size-value" for="intro-font-size" aria-live="polite">적용 크기: 66px</output>
+          </div>
+
           <div class="section-heading photo-heading">
             <span class="step">02</span>
             <div>

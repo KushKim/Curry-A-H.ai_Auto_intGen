@@ -1,5 +1,7 @@
 const nameInput = document.querySelector("#team-name");
 const introInput = document.querySelector("#team-intro");
+const introFontSizeInput = document.querySelector("#intro-font-size");
+const introFontSizeValue = document.querySelector("#intro-font-size-value");
 const photoInput = document.querySelector("#photo");
 const fileName = document.querySelector("#file-name");
 const photoFitInput = document.querySelector("#photo-fit");
@@ -51,7 +53,7 @@ function drawImageInFrame(image, x, y, width, height, zoom, fit) {
   }
 }
 
-function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
+function getWrappedLines(text, maxWidth) {
   const words = text.split(/\s+/u).filter(Boolean);
   const lines = [];
   let line = "";
@@ -86,6 +88,11 @@ function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
     lines.push(line);
   }
 
+  return lines;
+}
+
+function wrapText(text, x, y, maxWidth, lineHeight, maxLines) {
+  const lines = getWrappedLines(text, maxWidth);
   const visibleLines = lines.slice(0, maxLines);
   if (lines.length > maxLines) {
     let lastLine = visibleLines[maxLines - 1];
@@ -152,15 +159,7 @@ function drawPoster() {
     2,
   );
 
-  context.font = "400 66px 'Noto Sans KR', sans-serif";
-  wrapText(
-    introInput.value.trim() || "팀소개",
-    width / 2 + positions.intro.x,
-    height * 0.86 + positions.intro.y,
-    width * 0.82,
-    78,
-    2,
-  );
+  drawIntroduction(width, height);
 }
 
 function updatePositionControls() {
@@ -171,8 +170,42 @@ function updatePositionControls() {
   positionYValue.textContent = `${position.y}px`;
 }
 
+function drawIntroduction(width, height) {
+  const introY = height * 0.86 + positions.intro.y;
+  const maxTextHeight = height - 60 - introY;
+  const maxFontSize = introFontSizeInput.value === "auto"
+    ? 66
+    : Number(introFontSizeInput.value);
+  const text = introInput.value.trim() || "팀소개";
+  let fontSize = maxFontSize;
+  let lines;
+
+  while (fontSize > 12) {
+    context.font = `400 ${fontSize}px 'Noto Sans KR', sans-serif`;
+    lines = getWrappedLines(text, width * 0.82);
+    const lineHeight = fontSize * 1.25;
+    if ((lines.length - 1) * lineHeight <= maxTextHeight) {
+      break;
+    }
+    fontSize -= 1;
+  }
+
+  context.font = `400 ${fontSize}px 'Noto Sans KR', sans-serif`;
+  lines = getWrappedLines(text, width * 0.82);
+  const lineHeight = fontSize * 1.25;
+  lines.forEach((line, index) => {
+    context.fillText(
+      line,
+      width / 2 + positions.intro.x,
+      introY + index * lineHeight,
+    );
+  });
+  introFontSizeValue.textContent = `적용 크기: ${fontSize}px`;
+}
+
 nameInput.addEventListener("input", drawPoster);
 introInput.addEventListener("input", drawPoster);
+introFontSizeInput.addEventListener("change", drawPoster);
 photoFitInput.addEventListener("change", drawPoster);
 photoScaleInput.addEventListener("input", () => {
   photoScaleValue.value = `${photoScaleInput.value}%`;
